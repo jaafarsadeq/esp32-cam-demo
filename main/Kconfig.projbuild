@@ -10,60 +10,98 @@ config WIFI_PASSWORD
     string "WiFi Password"
     default ""
     help
-        Password for your network.
-        
+        Password for your WiFi network.
+
 config XCLK_FREQ
-    int "XCLK Frequency"
+    int "XCLK Frequency (Hz)"
     default "20000000"
     help
-        The XCLK Frequency in Herz.
-        
+        Camera master clock frequency in Hz.  20 MHz is recommended for
+        OV2640; use 10 MHz if you see noise.
+
 menu "Pin Configuration"
     config D0
-        int "D0"
-        default "4"
+        int "D0" ; default "4"
     config D1
-        int "D1"
-        default "5"
+        int "D1" ; default "5"
     config D2
-        int "D2"
-        default "18"
+        int "D2" ; default "18"
     config D3
-        int "D3"
-        default "19"
+        int "D3" ; default "19"
     config D4
-        int "D4"
-        default "36"
+        int "D4" ; default "36"
     config D5
-        int "D5"
-        default "39"
+        int "D5" ; default "39"
     config D6
-        int "D6"
-        default "34"
+        int "D6" ; default "34"
     config D7
-        int "D7"
-        default "35"
+        int "D7" ; default "35"
     config XCLK
-        int "XCLK"
-        default "21"
+        int "XCLK" ; default "21"
     config PCLK
-        int "PCLK"
-        default "22"
+        int "PCLK" ; default "22"
     config VSYNC
-        int "VSYNC"
-        default "25"
+        int "VSYNC" ; default "25"
     config HREF
-        int "HREF"
-        default "23"
+        int "HREF" ; default "23"
     config SDA
-        int "SDA"
-        default "26"
+        int "SDA" ; default "26"
     config SCL
-        int "SCL"
-        default "27"
+        int "SCL" ; default "27"
     config RESET
-        int "RESET"
-        default "2"
+        int "RESET" ; default "2"
+endmenu
+
+menu "AI — On-Device Motion Detection"
+    depends on !CAMERA_PF_JPEG
+
+    config MOTION_PIXEL_THRESHOLD
+        int "Per-pixel delta threshold (0-255)"
+        default "20"
+        help
+            Minimum absolute brightness change per pixel to count it as
+            'changed'.  Higher = less sensitive.
+
+    config MOTION_AREA_THRESHOLD_PCT
+        int "Area threshold (%): minimum fraction of changed pixels to trigger motion"
+        default "5"
+        range 1 100
+        help
+            If the fraction of 'changed' pixels exceeds this value the
+            /ai/motion endpoint reports motion_detected=true.
+endmenu
+
+menu "AI — Cloud Vision (Claude / OpenAI-compatible)"
+
+    config CLOUD_AI_ENDPOINT
+        string "REST endpoint URL"
+        default "https://api.openai.com/v1/chat/completions"
+        help
+            Full URL of the OpenAI-compatible vision endpoint.
+            For Claude via a proxy, set this to your proxy URL.
+            For direct OpenAI: https://api.openai.com/v1/chat/completions
+
+    config CLOUD_AI_API_KEY
+        string "API key (Bearer token)"
+        default ""
+        help
+            Secret key sent in the Authorization: Bearer header.
+            Keep empty if your endpoint does not require authentication.
+
+    config CLOUD_AI_MODEL
+        string "Model name"
+        default "gpt-4o"
+        help
+            Model identifier passed in the JSON request body.
+            Examples: gpt-4o, gpt-4-vision-preview, claude-3-opus-20240229
+
+    config CLOUD_AI_PROMPT
+        string "System prompt for image analysis"
+        default "Describe what you see in this image in one sentence."
+        help
+            Text sent with the captured frame.  Keep it short to minimise
+            response latency on the constrained HTTP client.
+
 endmenu
 
 endmenu

@@ -224,7 +224,7 @@ esp_err_t camera_init(const camera_config_t* config)
 
     if (pix_format == PIXFORMAT_GRAYSCALE) {
         if (s_state->sensor.id.PID != OV7725_PID) {
-            ESP_LOGE(TAG, "Grayscale format is only supported for ov7225");
+            ESP_LOGE(TAG, "Grayscale format is only supported for ov7725");
             err = ESP_ERR_NOT_SUPPORTED;
             goto fail;
         }
@@ -781,9 +781,9 @@ static void IRAM_ATTR dma_filter_jpeg(const dma_elem_t* src, lldesc_t* dma_desc,
 
 static inline void rgb565_to_888(uint8_t in1, uint8_t in2, uint8_t* dst)
 {
-    dst[0] = (in2 & 0b00011111) << 3; // blue
-    dst[1] = ((in1 & 0b111) << 5) | ((in2 & 0b11100000 >> 5)); // green
-    dst[2] = in1 & 0b11111000; // red
+    dst[0] = (in2 & 0x1F) << 3;                          // blue:  5 bits → bits [7:3]
+    dst[1] = ((in1 & 0x07) << 5) | ((in2 & 0xE0) >> 3); // green: 6 bits → bits [7:2]
+    dst[2] = in1 & 0xF8;                                  // red:   5 bits → bits [7:3]
 }
 
 static void IRAM_ATTR dma_filter_rgb565(const dma_elem_t* src, lldesc_t* dma_desc, uint8_t* dst)
