@@ -25,6 +25,7 @@
 #include "http_server.h"
 #include "motion_detect.h"
 #include "cloud_ai.h"
+#include "dashboard_html.h"
 
 // ---------------------------------------------------------------------------
 // Logging
@@ -70,6 +71,7 @@ static void handle_rgb_bmp(http_context_t http_ctx, void *ctx);
 static void handle_rgb_bmp_stream(http_context_t http_ctx, void *ctx);
 static void handle_jpg(http_context_t http_ctx, void *ctx);
 static void handle_jpg_stream(http_context_t http_ctx, void *ctx);
+static void handle_dashboard(http_context_t http_ctx, void *ctx);
 static void handle_ai_motion(http_context_t http_ctx, void *ctx);
 static void handle_ai_cloud(http_context_t http_ctx, void *ctx);
 static void handle_status(http_context_t http_ctx, void *ctx);
@@ -213,6 +215,11 @@ void app_main(void)
         HTTP_GET, HTTP_HANDLE_RESPONSE, handle_status, NULL));
     ESP_LOGI(TAG, "http://" IPSTR "/status — health check", IP2STR(&s_ip_addr));
 
+    // --- Dashboard (root) ---
+    ESP_ERROR_CHECK(http_register_handler(server, "/",
+        HTTP_GET, HTTP_HANDLE_RESPONSE, handle_dashboard, NULL));
+    ESP_LOGI(TAG, "http://" IPSTR "/  — AI dashboard", IP2STR(&s_ip_addr));
+
     ESP_LOGI(TAG, "Free heap: %u bytes", xPortGetFreeHeapSize());
     ESP_LOGI(TAG, "Camera demo ready");
 }
@@ -229,6 +236,23 @@ static esp_err_t write_frame(http_context_t http_ctx)
         .data_is_persistent = true,
     };
     return http_response_write(http_ctx, &fb_data);
+}
+
+// ---------------------------------------------------------------------------
+// Dashboard
+// ---------------------------------------------------------------------------
+
+static void handle_dashboard(http_context_t http_ctx, void *ctx)
+{
+    size_t html_len = sizeof(DASHBOARD_HTML) - 1; // exclude NUL terminator
+    http_response_begin(http_ctx, 200, "text/html", html_len);
+    http_buffer_t b = {
+        .data               = (void *)DASHBOARD_HTML,
+        .size               = html_len,
+        .data_is_persistent = true,
+    };
+    http_response_write(http_ctx, &b);
+    http_response_end(http_ctx);
 }
 
 // ---------------------------------------------------------------------------
